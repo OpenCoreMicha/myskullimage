@@ -144,7 +144,7 @@ rng_tree = random.Random(7)
 # (aeronautics:levitite lift_strength 10). We add 1.5x that so islands hover with a safety margin.
 HEAVY = ("stone", "cobblestone", "mossy_cobblestone", "andesite", "diorite", "granite", "tuff",
          "deepslate", "obsidian")
-LEVITITE = ("aeronautics:levitite", 10)
+LEVITITE = ("aeronautics:levitite", 10)   # (block, lift per block)
 # Natural islands float on "sky crystal" (budding amethyst), which this mod gives a Sable floating
 # material with lift 50 (data/aeroskyblock/floating_materials). It can't be picked up in survival,
 # so it doesn't change players' own airships.
@@ -161,24 +161,40 @@ def mass(state):
                 "red_mushroom", "brown_mushroom", "dead_bush", "sugar_cane"): return 0.0
     return 1.0
 
-def add_levitite(t, cx, cz, top_y, solid=lambda st: True, core=LEVITITE):
-    """Turn the island's lower core into a floating block until it can carry the whole structure."""
+def add_floaters(t, cands, core, group=lambda p: p):
+    """Turn blocks from `cands` (best first) into a floating block until the structure is carried
+    at 1.5x its mass. `group` keeps going until a whole group (e.g. a ring) is done so the lift stays
+    balanced. The lift must sit ABOVE the centre of mass, or the island rolls over (lift at the
+    bottom = balancing a pencil on its tip)."""
     block, lift = core
-    cands = [p for p, (st, nbt) in t.blocks.items()
-             if p[1] <= top_y - 2 and nbt is None and solid(st) and mass(st) > 0]
-    cands.sort(key=lambda p: (math.hypot(p[0] - cx, p[2] - cz) + abs(p[1] - (top_y - 3)), p[1]))
     n = 0
-    while True:
+    while n < len(cands):
         total = sum(mass(st) for st, _ in t.blocks.values())
-        if n * lift >= total * 1.5 or n >= len(cands): break
-        p = cands[n]; t.set(*p, block); n += 1
-    print(f"   {block} {n}, total mass {total:.0f}")
+        if n * lift >= total * 1.5 and (n == 0 or group(cands[n]) != group(cands[n - 1])): break
+        t.set(*cands[n], block); n += 1
+    total = sum(mass(st) for st, _ in t.blocks.values())
+    com_y = sum(mass(st) * p[1] for p, (st, _) in t.blocks.items()) / total
+    lift_y = sum(p[1] for p in cands[:n]) / n
+    assert lift_y >= com_y + 2.0 or block == LEVITITE[0] and lift_y >= com_y + 3, "lift too close to centre of mass"
+    print(f"   {block} x{n}  mass {total:.0f}  centre of mass y={com_y:.1f}  lift y={lift_y:.1f}")
+    assert n * lift >= total * 1.5, "not enough room for floating blocks"
+    assert lift_y >= com_y + 1.0, "lift is not above the centre of mass: the island would flip"
     return n
+
+def core_candidates(t, cx, cz, top_y):
+    """The surface layer and the one under it, centre outwards: a crystal "heart" in the middle of
+    the island, as high up as possible so the island hangs from it."""
+    c = [p for p, (st, nbt) in t.blocks.items()
+         if top_y - 1 <= p[1] <= top_y and nbt is None and mass(st) > 0 and "water" not in st
+         and (p[1] < top_y or t.get(p[0], p[1] + 1, p[2]) is None)]   # nothing standing on it
+    c.sort(key=lambda p: (-p[1], math.hypot(p[0] - cx, p[2] - cz)))
+    return c
 
 def physics_island(t, name, cx, cz, top_y):
     """Levitite core + a marker entity. When a player comes near, tick.mcfunction runs
     islands/<name>.mcfunction, which turns the whole island into a Sable physics object."""
-    add_levitite(t, cx, cz, top_y, core=SKY_CORE)
+    add_floaters(t, core_candidates(t, cx, cz, top_y), SKY_CORE,
+                 group=lambda p: (p[1], round(math.hypot(p[0] - cx, p[2] - cz))))
     t.entity(cx, top_y + 1, cz, "minecraft:marker", ("aerosb.island", "aerosb." + name))
     mx, my, mz = cx, top_y + 1, cz
     R = max(max(abs(x - mx), abs(z - mz)) for x, y, z in t.blocks) + 1
@@ -259,7 +275,11 @@ def build_spawn():
     tree(t, C - 4, TOP + 1, C + 2, "minecraft:oak_log", "minecraft:oak_leaves", 4)
     t.set(C + 2, TOP + 1, C - 2, "minecraft:lantern[hanging=false,waterlogged=false]")
 
-    add_levitite(t, C, C, TOP, solid=lambda st: "envelope" not in st and "fence" not in st)
+    # Levitite goes in the balloon's bottom rim, high above the island, in complete square rings
+    # (inner ring first) so the ship hangs under it and stays level.
+    lip = sorted((p for p, (st, _) in t.blocks.items() if p[1] == B0 and "envelope" in st),
+                 key=lambda p: (max(abs(p[0] - C), abs(p[2] - C)), p))
+    add_floaters(t, lip, LEVITITE, group=lambda p: max(abs(p[0] - C), abs(p[2] - C)))
     # Fixed 15x?x15 footprint: placed at -7,60,-7 the deck centre (7,4,7) lands on 0,64,0.
     t.save("spawn_island", fixed_size=(15, B1 + 2, 15))
 

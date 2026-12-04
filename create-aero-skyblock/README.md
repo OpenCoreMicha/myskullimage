@@ -17,7 +17,7 @@ to floating islands for more resources.
 ## What generates
 | Thing | Where | What's there |
 |---|---|---|
-| Spawn airship | 0, 64, 0 | Your island is a **physics airship**: giant 13×13 hot air balloon, 2 Hot Air Burners + throttle lever, Levitite core, Physics Assembler, oak tree, starter chest |
+| Spawn airship | 0, 64, 0 | Your island is a **physics airship**: giant 13×13 hot air balloon, 2 Hot Air Burners + throttle lever, Levitite rim on the balloon, Physics Assembler, oak tree, starter chest |
 | Sky dock | 10, 64, 0 | Fixed stone platform next to the ship. You (re)spawn here, so you're safe even if the airship drifts away |
 | Ore island ⚙ | everywhere, y 40–150 | Stone with coal, iron, copper, **zinc**, gold, redstone, lapis, diamond |
 | Sand island ⚙ | everywhere, y 50–130 | Sand, sandstone, clay, a pond, sugar cane, cactus |
@@ -25,8 +25,8 @@ to floating islands for more resources.
 | Portal island | rare, y 30–110 | A ruined end portal (12 empty frames) plus a stronghold chest |
 | Airship wreck | rarer, y 90–190 | Crashed airship with 2 loot chests: zinc, brass, Create parts, Aeronautics parts |
 
-⚙ = becomes a physics object when you get within 80 blocks. It floats on a core of "sky crystal"
-(budding amethyst) – mine the core out and the island sinks into the void. You can push it, glue
+⚙ = becomes a physics object when you get within 80 blocks. It floats on a "sky crystal" heart
+(budding amethyst) in the middle of its surface – mine it out and the island sinks into the void. You can push it, glue
 thrusters to it, or merge it onto your airship with a slime ball. Portal islands and wrecks stay fixed.
 
 Islands are spread out roughly 70–200 blocks apart. Bridging works for your first neighbour, but you
@@ -34,7 +34,7 @@ need airships to explore properly. The Nether and End are vanilla.
 
 ## Flying the spawn airship
 - Pull the **throttle lever** between the two burners: more signal = more hot air = more lift.
-- The Levitite underneath keeps it hovering, so it won't fall when the burners are off.
+- The Levitite rim at the bottom of the balloon keeps it hovering, so it won't fall when the burners are off.
 - There are no propellers yet: build propeller bearings + sails to move sideways.
 - Use the **Physics Assembler** on the deck (hold right-click and drag) to disassemble it back into normal blocks.
 
@@ -61,4 +61,5 @@ It's a code-free (`lowcodefml`) NeoForge mod. It contains only data:
 - island templates carry an invisible marker entity; when a player is near and the island is loaded,
   `function/islands/<island>.mcfunction` runs `sable assemble area` around it.
 - `floating_materials/sky_crystal.json` + `physics_block_properties/sky_crystal.json` give budding
-  amethyst a Sable lift of 50 (Levitite is 10). Island cores are sized at 1.5× their mass.
+  amethyst a Sable lift of 50 (Levitite is 10). Floating blocks carry 1.5× each island's mass and always sit
+  above its centre of mass (the generator checks this), so islands hang from them and don't flip.
