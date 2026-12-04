@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="aeroskyblock"
-version="1.0.0"
+version="1.1.0"
 displayName="Create: Aero Skyblock"
 authors="You"
 description='''
@@ -36,7 +36,7 @@ side="BOTH"
 
 [[dependencies.aeroskyblock]]
 modId="aeronautics"
-type="optional"
+type="required"
 versionRange="*"
 ordering="AFTER"
 side="BOTH"

@@ -11,6 +11,7 @@
     { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "minecraft:iron_ingot", "functions": [ { "function": "minecraft:set_count", "count": 6 } ] } ] },
     { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "minecraft:gravel", "functions": [ { "function": "minecraft:set_count", "count": 8 } ] } ] },
     { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "create:andesite_alloy", "functions": [ { "function": "minecraft:set_count", "count": 8 } ] } ] },
-    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "create:wrench" } ] }
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "create:wrench" } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "simulated:honey_glue" } ] }
   ]
 }

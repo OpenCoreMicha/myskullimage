@@ -1,0 +1,6 @@
+{
+  "selector": "#aeroskyblock:sky_crystal",
+  "properties": {
+    "sable:floating_material": "aeroskyblock:sky_crystal"
+  }
+}

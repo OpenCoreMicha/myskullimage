@@ -1,7 +1,7 @@
 tag @s add aerosb.joined
-execute in minecraft:overworld run tp @s 0 65 0
+execute in minecraft:overworld run tp @s 10 65 0 -90 0
 tellraw @s ["",{"text":"☁ Create: Aero Skyblock ☁","color":"gold","bold":true}]
-tellraw @s {"text":"You're stranded on a tiny island in the void. Check the chest!","color":"yellow"}
-tellraw @s {"text":"1) Make a cobblestone generator (lava + water from the ice).","color":"gray"}
-tellraw @s {"text":"2) Cobble + gravel crafts andesite. Get Create running: crush, wash, press.","color":"gray"}
-tellraw @s {"text":"3) Build an airship and fly to the floating islands for zinc, sand, wood and wrecks.","color":"gray"}
+tellraw @s {"text":"Your island IS an airship. Hop across from the dock and check the chest!","color":"yellow"}
+tellraw @s {"text":"Throttle lever between the burners = more hot air = climb. Levitite underneath keeps it afloat.","color":"gray"}
+tellraw @s {"text":"Floating islands are physics objects too. Mine out their amethyst core and they'll sink!","color":"gray"}
+tellraw @s {"text":"You always respawn on the sky dock, even if your airship drifts away.","color":"gray"}
