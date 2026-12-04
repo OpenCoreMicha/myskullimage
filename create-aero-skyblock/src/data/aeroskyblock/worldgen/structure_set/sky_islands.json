@@ -1,0 +1,9 @@
+{
+  "structures": [
+    { "structure": "aeroskyblock:ore_island", "weight": 5 },
+    { "structure": "aeroskyblock:sand_island", "weight": 3 },
+    { "structure": "aeroskyblock:forest_island", "weight": 3 },
+    { "structure": "aeroskyblock:portal_island", "weight": 1 }
+  ],
+  "placement": { "type": "minecraft:random_spread", "spacing": 9, "separation": 4, "salt": 418273611 }
+}
